@@ -1,5 +1,7 @@
 const express = require("express");
 const { validate, Course, isValidId } = require("../models/Course");
+const auth = require("../middleware/auth");
+const admin = require("../middleware/admin");
 
 // creation d'une route
 const router = express.Router();
@@ -33,7 +35,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 // creer une ressource
-router.post("/", async (req, res) => {
+router.post("/", auth, async (req, res) => {
   // 1 verifier les donnees
   // 2 ajouter la ressource
   // 3 retourner la ressource
@@ -49,7 +51,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", [auth, admin], async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id))
     return res.status(300).send(`${id} is not a valid ID format`);
@@ -62,7 +64,7 @@ router.put("/:id", async (req, res) => {
   return res.send(course);
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", [auth, admin], async (req, res) => {
   const { id } = req.params;
   if (!isValidId(id))
     return res.status(300).send(`${id} is not a valid ID format`);
