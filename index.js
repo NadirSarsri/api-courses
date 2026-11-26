@@ -4,6 +4,7 @@ const courses = require("./routes/courses");
 const users = require("./routes/users");
 const auth = require("./routes/auth");
 const config = require("config");
+const cors = require("cors");
 
 const app = express();
 
@@ -11,6 +12,13 @@ if (!config.get("secretKey")) {
   console.error("FATAL ERROR: jwt secret key is not defined");
   process.exit(1);
 }
+
+// Autorise uniquement votre serveur de développement Vite (port 5173 par défaut)
+app.use(
+  cors({
+    origin: "*",
+  }),
+);
 
 app.use(express.json());
 // middleware Router: pour la route: courses
