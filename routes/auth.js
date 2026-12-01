@@ -16,7 +16,7 @@ router.post("/", async (req, res) => {
   const validPassord = await bcrypt.compare(req.body.password, user.password);
   if (!validPassord) return res.status(400).send("Email or Password Invalid");
   const token = user.generateAuthToken();
-  return res.send(token);
+  return res.json({ code: 200, token });
 });
 
 function validate(data) {
