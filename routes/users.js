@@ -7,21 +7,15 @@ const router = express.Router();
 
 router.get("/me", auth, async (req, res) => {
   const user = await User.findById(req.user._id).select("-password");
-  return res.send(user);
+  return res.status(200).json(user);
 });
 
 router.post("/", async (req, res) => {
   const { error } = validate(req.body);
-  if (error)
-    return res
-      .status(400)
-      .json({ code: 400, message: error.details[0].message });
+  if (error) return res.status(400).json(error.details[0].message);
 
   let user = await User.findOne({ email: req.body.email });
-  if (user)
-    return res
-      .status(400)
-      .json({ code: 400, message: "User Already Registered" });
+  if (user) return res.status(400).json("User Already Registered");
 
   const salt = await bcrypt.genSalt(10);
   const hahsedPassword = await bcrypt.hash(req.body.password, salt);
@@ -34,7 +28,9 @@ router.post("/", async (req, res) => {
   const token = user.generateAuthToken();
   return res
     .header("x-auth-token", token)
-    .send({ email: user.email, name: user.name, _id: user._id });
+    .status(200)
+    .json({ email: user.email, name: user.name, _id: user._id });
 });
 
+// .setHeader("Access-Control-Expose-Headers", "x-auth-token")
 module.exports = router;

@@ -20,6 +20,9 @@ app.use(
   }),
 );
 
+// exposition du headers
+app.use(cors({ exposedHeaders: ["x-auth-token"] }));
+
 app.use(express.json());
 // middleware Router: pour la route: courses
 app.use("/api/courses", courses);
